@@ -7,10 +7,19 @@ client/node_modules/
 client/dist/
 dist/
 
-# Environment
+# Environment variables (never commit real secrets)
 .env
+.env.local
+.env.production
+.env.*.local
 server/.env
+server/.env.local
+server/.env.production
 client/.env
+client/.env.local
+client/.env.production
+
+# Keep example templates tracked
 !.env.example
 !server/.env.example
 !client/.env.example
@@ -20,7 +29,7 @@ server/uploads/*
 !server/uploads/.gitkeep
 data/
 
-# Logs
+# Logs & OS files
 *.log
 npm-debug.log*
 .DS_Store

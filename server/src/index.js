@@ -1,4 +1,4 @@
-import { connectDB } from './config/db.js';
+import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { createApp } from './app.js';
 import { Food, Exercise } from './models/index.js';
@@ -26,9 +26,24 @@ async function start() {
   await ensureCatalogSeeded();
 
   const app = createApp();
-  app.listen(env.port, () => {
-    console.log(`FitFlow API listening on http://localhost:${env.port}`);
+  const server = app.listen(env.port, '0.0.0.0', () => {
+    console.log(
+      env.isProduction
+        ? `FitFlow API listening on port ${env.port} (production)`
+        : `FitFlow API listening on http://localhost:${env.port}`
+    );
   });
+
+  const shutdown = async (signal) => {
+    console.log(`Received ${signal}. Shutting down gracefully...`);
+    server.close(async () => {
+      await disconnectDB().catch(() => {});
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 start().catch((err) => {

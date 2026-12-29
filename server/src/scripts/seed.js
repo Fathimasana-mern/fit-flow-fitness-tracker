@@ -22,8 +22,8 @@ import { REFERENCE_FOODS, REFERENCE_EXERCISES } from '../data/seedCatalog.js';
 import { calculateNutritionTargets } from '../utils/nutritionCalc.js';
 import { toDateKey, addDays } from '../utils/date.js';
 
-const DEMO_EMAIL = 'demo@fitflow.app';
-const DEMO_PASS = 'DemoPass123!';
+const DEMO_EMAIL = process.env.DEMO_EMAIL || 'demo@fitflow.app';
+const DEMO_PASS = process.env.DEMO_PASSWORD || '';
 
 async function seedCatalog() {
   for (const food of REFERENCE_FOODS) {
@@ -44,9 +44,14 @@ async function seedCatalog() {
 }
 
 async function seedDemoUser() {
+  if (!DEMO_PASS) {
+    throw new Error(
+      'DEMO_PASSWORD environment variable is required to seed the demo account. Set DEMO_PASSWORD in your environment before running with --demo.'
+    );
+  }
   let user = await User.findOne({ email: DEMO_EMAIL });
   if (user) {
-    console.log('Demo account already exists (demo@fitflow.app). Skipping duplicate demo seed.');
+    console.log(`Demo account already exists (${DEMO_EMAIL}). Skipping duplicate demo seed.`);
     return;
   }
 
@@ -273,7 +278,7 @@ async function seedDemoUser() {
   }
 
   void byName;
-  console.log(`Seeded explicit demo account: ${DEMO_EMAIL} / ${DEMO_PASS}`);
+  console.log(`Seeded explicit demo account: ${DEMO_EMAIL}`);
 }
 
 async function main() {

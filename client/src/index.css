@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  /* Official FitFlow Color Theme */
+  --color-butternut: #FFA175;
+  --color-deep-cherry: #5C0702;
+  --color-cream: #FFF4EC;
+  --color-soft-peach: #FFD0B8;
+  --color-dark-brown: #3A0805;
+  --color-white: #FFFFFF;
+
+  /* Supporting warm tonal stops */
+  --color-cherry-hover: #460501;
+  --color-peach-light: #FFE6D8;
+  --color-peach-border: #F5C2A9;
+  --color-ink-muted: #6E3E3A;
+  --color-ink-soft: #8F5D57;
+
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  body {
+    background-color: #FFF4EC;
+    color: #3A0805;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, .font-display {
+    font-family: "Fraunces", ui-serif, Georgia, serif;
+    letter-spacing: -0.02em;
+    color: #3A0805;
+  }
+}
+
+.card-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #F7D4C2;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 16px -6px rgba(92, 7, 2, 0.08), 0 1px 3px rgba(92, 7, 2, 0.04);
+}
+
+.card-warm {
+  background-color: #FFD0B8;
+  border: 1px solid #F5B89A;
+  border-radius: 1.25rem;
+}
+
+.input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #F3C4AC;
+  background-color: #FFF9F5;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9rem;
+  color: #3A0805;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.input-field::placeholder {
+  color: #A0706A;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: #5C0702;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(255, 161, 117, 0.35);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  background-color: #5C0702;
+  color: #FFFFFF;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.625rem 1.125rem;
+  transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+  box-shadow: 0 3px 10px -2px rgba(92, 7, 2, 0.32);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #460501;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  background-color: #FFD0B8;
+  color: #3A0805;
+  border: 1px solid #F6B99C;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.625rem 1.125rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #FFC1A3;
+  border-color: #FFA175;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.75rem;
+  color: #5C0702;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.45rem 0.75rem;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: #FFE4D6;
+  color: #3A0805;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #F4BCA0;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FFA175;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 260ms ease-out forwards;
+}

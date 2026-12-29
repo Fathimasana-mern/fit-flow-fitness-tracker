@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { AppError } from './utils/errors.js';
 
 import authRoutes from './routes/auth.js';
 import onboardingRoutes from './routes/onboarding.js';
@@ -32,17 +33,30 @@ const __dirname = path.dirname(__filename);
 export function createApp() {
   const app = express();
 
+  // Render runs behind a reverse proxy; trust the first hop for accurate rate-limit IPs.
+  app.set('trust proxy', 1);
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
+
   app.use(
     cors({
-      origin: env.clientOrigin.split(',').map((s) => s.trim()),
+      origin(origin, callback) {
+        // Allow requests with no Origin header (e.g., health checks, curl, server-to-server)
+        if (!origin) return callback(null, true);
+        const normalized = origin.trim().replace(/\/+$/, '');
+        if (env.clientOrigins.includes(normalized)) {
+          return callback(null, true);
+        }
+        return callback(new AppError(`CORS blocked for origin: ${origin}`, 403));
+      },
       credentials: true,
     })
   );
+
   app.use(express.json({ limit: '2mb' }));
 
   const authLimiter = rateLimit({
@@ -56,7 +70,12 @@ export function createApp() {
   app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'fitflow-api', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      message: 'FitFlow API is running',
+      service: 'fitflow-api',
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authLimiter, authRoutes);

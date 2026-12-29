@@ -7,11 +7,36 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const isProduction = nodeEnv === 'production';
+
+function normalizeOrigins(rawValue) {
+  return String(rawValue || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+const rawClientUrls = process.env.CLIENT_URL || process.env.CLIENT_ORIGIN || '';
+const allowedOrigins = normalizeOrigins(rawClientUrls || (isProduction ? '' : 'http://localhost:5173'));
+
+if (isProduction) {
+  const missing = [];
+  if (!process.env.MONGODB_URI) missing.push('MONGODB_URI');
+  if (!process.env.JWT_SECRET) missing.push('JWT_SECRET');
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required production environment variable(s): ${missing.join(', ')}. Please configure them in your host (e.g., Render).`
+    );
+  }
+}
+
 export const env = {
   port: Number(process.env.PORT || 5000),
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/fitflow',
-  jwtSecret: process.env.JWT_SECRET || 'fitflow-dev-fallback-secret-change-in-production',
+  jwtSecret: process.env.JWT_SECRET || 'fitflow-dev-only-secret-do-not-use-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-  nodeEnv: process.env.NODE_ENV || 'development',
+  clientOrigins: allowedOrigins,
+  nodeEnv,
+  isProduction,
 };
