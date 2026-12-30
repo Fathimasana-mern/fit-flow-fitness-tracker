@@ -34,3 +34,6 @@ data/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+!server/src/data/
+!server/src/data/**
