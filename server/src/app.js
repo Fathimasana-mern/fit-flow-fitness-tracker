@@ -42,13 +42,18 @@ export function createApp() {
     })
   );
 
+  const localDevOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
   app.use(
     cors({
       origin(origin, callback) {
         // Allow requests with no Origin header (e.g., health checks, curl, server-to-server)
         if (!origin) return callback(null, true);
         const normalized = origin.trim().replace(/\/+$/, '');
-        if (env.clientOrigins.includes(normalized)) {
+        if (
+          env.clientOrigins.includes(normalized) ||
+          (!env.isProduction && localDevOriginPattern.test(normalized))
+        ) {
           return callback(null, true);
         }
         return callback(new AppError(`CORS blocked for origin: ${origin}`, 403));

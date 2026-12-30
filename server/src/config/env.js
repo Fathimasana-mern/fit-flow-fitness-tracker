@@ -17,8 +17,12 @@ function normalizeOrigins(rawValue) {
     .filter(Boolean);
 }
 
-const rawClientUrls = process.env.CLIENT_URL || process.env.CLIENT_ORIGIN || '';
-const allowedOrigins = normalizeOrigins(rawClientUrls || (isProduction ? '' : 'http://localhost:5173'));
+const combinedClientUrls = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
+  .filter(Boolean)
+  .join(',');
+const allowedOrigins = Array.from(
+  new Set(normalizeOrigins(combinedClientUrls || (isProduction ? '' : 'http://localhost:5173,http://localhost:5174')))
+);
 
 if (isProduction) {
   const missing = [];
